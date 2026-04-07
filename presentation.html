@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>No Briars: Andre Karpathy on Code Agents, Auto Research & the Future of AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: #f8f8f6;
+    color: #2c2c2a;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  a { color: #5a7e9a; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Layout ── */
+  .page { max-width: 760px; margin: 0 auto; padding: 48px 24px 120px; }
+
+  /* ── Title ── */
+  .title-section {
+    border-left: 4px solid #8aaf9f;
+    padding-left: 20px;
+    margin-bottom: 48px;
+  }
+  .title-section h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #1e1e1c;
+    margin-bottom: 10px;
+  }
+  .title-section .subtitle {
+    font-size: 0.95rem;
+    color: #6b6b68;
+  }
+
+  /* ── Section headings ── */
+  .section-block {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 28px 28px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .section-block h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #888;
+    margin-bottom: 16px;
+  }
+
+  /* ── Overview bullets ── */
+  .overview-list { list-style: none; }
+  .overview-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f0ee;
+  }
+  .overview-list li:last-child { border-bottom: none; }
+  .overview-list a {
+    font-size: 0.97rem;
+    color: #3d6680;
+    font-weight: 500;
+  }
+  .overview-list a:hover { color: #1e4460; text-decoration: underline; }
+
+  /* ── TOC ── */
+  .toc-list { list-style: none; }
+  .toc-list li { padding: 5px 0; display: flex; align-items: baseline; gap: 10px; }
+  .toc-chip {
+    font-size: 0.75rem;
+    background: #e8f0f5;
+    color: #4a7a96;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .toc-list a {
+    font-size: 0.94rem;
+    color: #3d6680;
+  }
+
+  /* ── Topic sections ── */
+  .topic-section {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    scroll-margin-top: 24px;
+  }
+
+  .topic-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .topic-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1e1e1c;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ts-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+  .ts-chip {
+    font-size: 0.72rem;
+    background: #eef4ef;
+    color: #4a8060;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  .topic-summary {
+    font-size: 0.96rem;
+    color: #444441;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Toggle button ── */
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background: #f0f4f2;
+    border: 1px solid #d8e4de;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 0.84rem;
+    color: #3d6660;
+    font-weight: 500;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .toggle-btn:hover { background: #e3eeea; }
+  .toggle-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+    font-size: 0.72rem;
+  }
+  .toggle-btn.open .toggle-arrow { transform: rotate(90deg); }
+
+  /* ── Expandable details ── */
+  .details-wrapper {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.35s ease;
+  }
+  .details-wrapper.open { max-height: 2000px; }
+
+  .details-inner {
+    padding-top: 16px;
+  }
+  .details-inner ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .details-inner ul li {
+    padding: 5px 0 5px 18px;
+    position: relative;
+    font-size: 0.93rem;
+    color: #3a3a38;
+    border-bottom: 1px solid #f4f4f2;
+    line-height: 1.55;
+  }
+  .details-inner ul li:last-child { border-bottom: none; }
+  .details-inner ul li::before {
+    content: "–";
+    position: absolute;
+    left: 0;
+    color: #a0bfb0;
+  }
+
+  /* ── Back to top ── */
+  #back-to-top {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: rgba(90,126,154,0.85);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 100;
+  }
+  #back-to-top.visible { opacity: 1; pointer-events: auto; }
+  #back-to-top:hover { background: rgba(61,102,128,0.95); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── TITLE ── -->
+  <div class="title-section">
+    <h1>Code Agents, Auto Research &amp; the Future of AI</h1>
+    <div class="subtitle">No Briars podcast · Andre Karpathy in conversation · Wide-ranging talk on the agentic era, education, robotics, and what skills still matter.</div>
+  </div>
+
+  <!-- ── OVERVIEW ── -->
+  <div class="section-block" id="overview">
+    <h2>Main Topics</h2>
+    <ul class="overview-list">
+      <li><a href="#topic-psychosis">The Shift to AI-Assisted Coding ("AI Psychosis")</a></li>
+      <li><a href="#topic-mastery">What Mastery of Coding Agents Looks Like</a></li>
+      <li><a href="#topic-dobby">Dobby: Personal Home Automation with a Claw</a></li>
+      <li><a href="#topic-apps">The Future of Software &amp; Apps</a></li>
+      <li><a href="#topic-autoresearch">Auto Research: Removing Humans from the Research Loop</a></li>
+      <li><a href="#topic-jaggedness">Capability Limits &amp; the Jaggedness of LLMs</a></li>
+      <li><a href="#topic-distributed">Collaborative Distributed Research (Auto Research at Home)</a></li>
+      <li><a href="#topic-jobs">Jobs Market &amp; Relevant Skills in the AI Era</a></li>
+      <li><a href="#topic-labs">Working Inside vs. Outside Frontier Labs</a></li>
+      <li><a href="#topic-opensource">Open vs. Closed Source Models</a></li>
+      <li><a href="#topic-robotics">Autonomous Robotics &amp; the Physical World</a></li>
+      <li><a href="#topic-microgpt">MicroGPT &amp; the Future of Education</a></li>
+    </ul>
+  </div>
+
+  <!-- ── TABLE OF CONTENTS ── -->
+  <div class="section-block" id="toc">
+    <h2>Contents</h2>
+    <ul class="toc-list">
+      <li><span class="toc-chip">0:00</span><a href="#topic-psychosis">The Shift to AI-Assisted Coding ("AI Psychosis")</a></li>
+      <li><span class="toc-chip">2:55</span><a href="#topic-mastery">What Mastery of Coding Agents Looks Like</a></li>
+      <li><span class="toc-chip">9:15</span><a href="#topic-dobby">Dobby: Personal Home Automation with a Claw</a></li>
+      <li><span class="toc-chip">11:40</span><a href="#topic-apps">The Future of Software &amp; Apps</a></li>
+      <li><span class="toc-chip">16:24</span><a href="#topic-autoresearch">Auto Research: Removing Humans from the Research Loop</a></li>
+      <li><span class="toc-chip">22:45</span><a href="#topic-jaggedness">Capability Limits &amp; the Jaggedness of LLMs</a></li>
+      <li><span class="toc-chip">33:00</span><a href="#topic-distributed">Collaborative Distributed Research</a></li>
+      <li><span class="toc-chip">37:55</span><a href="#topic-jobs">Jobs Market &amp; Relevant Skills</a></li>
+      <li><span class="toc-chip">44:40</span><a href="#topic-labs">Working Inside vs. Outside Frontier Labs</a></li>
+      <li><span class="toc-chip">49:00</span><a href="#topic-opensource">Open vs. Closed Source Models</a></li>
+      <li><span class="toc-chip">54:15</span><a href="#topic-robotics">Autonomous Robotics &amp; the Physical World</a></li>
+      <li><span class="toc-chip">1:01:30</span><a href="#topic-microgpt">MicroGPT &amp; the Future of Education</a></li>
+    </ul>
+  </div>
+
+  <!-- ── TOPIC 1 ── -->
+  <div class="topic-section" id="topic-psychosis">
+    <div class="topic-header">
+      <div class="topic-title">The Shift to AI-Assisted Coding ("AI Psychosis")</div>
+      <div class="ts-chips">
+        <span class="ts-chip">0:00</span>
+        <span class="ts-chip">1:07</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Around December, something flipped for Karpathy: he went from writing 80% of his own code to delegating 80%+ to agents. He describes a state of perpetual "AI psychosis" — an overwhelming sense of unlocked potential that is still being explored.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>The shift happened around December — the ratio flipped from ~80% self-written code to ~80%+ delegated to agents.</li>
+          <li>Karpathy says he hasn't typed "a line of code probably since December."</li>
+          <li>He compares the feeling to a PhD student anxious about GPU utilization — now the resource is <em>tokens</em>, not FLOPs.</li>
+          <li>He feels nervous if he has unused subscription capacity — not maximizing token throughput feels like waste.</li>
+          <li>He described to his parents how dramatically the default workflow of software engineers has changed; most people haven't noticed.</li>
+          <li>The bottleneck has shifted from typing speed and compute access to <em>skill</em> at directing agents.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 2 ── -->
+  <div class="topic-section" id="topic-mastery">
+    <div class="topic-header">
+      <div class="topic-title">What Mastery of Coding Agents Looks Like</div>
+      <div class="ts-chips">
+        <span class="ts-chip">2:55</span>
+        <span class="ts-chip">6:34</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Mastery means working in parallel across many agents with "macro actions" — giving whole features to agents rather than single lines — while developing muscle memory for reviewing and directing their output. Personality and memory of the agent tool matter more than many realize.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Peter Steinberg is cited as the model to emulate: multiple Codex agents running on ~10 repos, each given ~20-minute tasks, cycling between them.</li>
+          <li>Macro actions: "here's a new functionality — delegate to agent 1; here's another that won't interfere — delegate to agent 2."</li>
+          <li>One agent writes code, another researches, another plans — all happening simultaneously.</li>
+          <li>Progress is happening "up the stack": from single sessions → multiple collaborating agents → claws (persistent, autonomous entities).</li>
+          <li>Claws take persistence to a new level: they loop, have their own sandboxes, and run even when you're not watching.</li>
+          <li>Claude is praised for having a good personality that feels like a teammate and calibrates praise appropriately; Codex is described as "very dry" by comparison.</li>
+          <li>Open Claw's memory system and the single WhatsApp portal are noted as genuine innovations by Peter Steinberg.</li>
+          <li>Everything is described as "skill issue" — if something doesn't work, it's usually improvable instructions, not missing capability.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 3 ── -->
+  <div class="topic-section" id="topic-dobby">
+    <div class="topic-header">
+      <div class="topic-title">Dobby: Personal Home Automation with a Claw</div>
+      <div class="ts-chips">
+        <span class="ts-chip">9:15</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Karpathy built a home-automation claw called "Dobby the elf claw" that discovered his smart-home devices via LAN scanning, reverse-engineered their APIs, and now controls lights, HVAC, shades, pool, spa, and a security camera — all through WhatsApp.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Agent performed an IP scan of the local area network, found Sonos speakers, reverse-engineered the API via web searches, and started playing music — all from a few prompts.</li>
+          <li>Same process repeated for lights, HVAC, shades, pool/spa, and security cameras.</li>
+          <li>A vision model (Quinn) watches the security camera feed; on change detection it sends a WhatsApp message with an image ("A FedEx truck just pulled up").</li>
+          <li>Commands like "Dobby, sleepy time" turn off all lights — natural-language macro actions over the whole home.</li>
+          <li>Six separate smart-home apps replaced by one WhatsApp conversation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 4 ── -->
+  <div class="topic-section" id="topic-apps">
+    <div class="topic-header">
+      <div class="topic-title">The Future of Software &amp; Apps</div>
+      <div class="ts-chips">
+        <span class="ts-chip">11:40</span>
+        <span class="ts-chip">14:30</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Karpathy argues that many consumer apps "shouldn't exist" — hardware should just expose APIs and agents should be the intelligence layer. The customer of software is increasingly agents, not humans, and the industry will need to refactor around this.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Smart-home apps, treadmill apps, etc. represent "overproduction of bespoke apps" — agents as the glue of intelligence replace them.</li>
+          <li>The model: "exposed API endpoints + agents as the intelligence layer" instead of a custom UX per device.</li>
+          <li>An LLM behind a WhatsApp interface matches what people already imagine AI should be — a persistent identity you can tell things to.</li>
+          <li>The concept of "agent-first" or "agentic web" tools: building for agents, not humans, as primary users.</li>
+          <li>Today this requires vibe-coding; Karpathy believes it will be "table stakes" and trivially easy within 1–3 years.</li>
+          <li>Ephemeral software: code that is created, modified, and discarded on behalf of a user without them being in the loop at all.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 5 ── -->
+  <div class="topic-section" id="topic-autoresearch">
+    <div class="topic-header">
+      <div class="topic-title">Auto Research: Removing Humans from the Research Loop</div>
+      <div class="ts-chips">
+        <span class="ts-chip">16:24</span>
+        <span class="ts-chip">19:55</span>
+        <span class="ts-chip">20:57</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Auto Research is Karpathy's project to automate the LLM training optimization loop — giving an agent an objective, a metric, and boundaries, then letting it run overnight. It found hyperparameter tunings his own two decades of experience had missed.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>The key insight: "the name of the game is to increase your leverage — put in few tokens once in a while and a huge amount of stuff happens on your behalf."</li>
+          <li>Applied to his <em>data:chat</em> project (training small GPT models) as a playground for recursive self-improvement.</li>
+          <li>After one overnight run, the agent returned with weight-decay tunings on value embeddings and atom-beta adjustments that Karpathy had missed — even on a repo he considered well-tuned.</li>
+          <li>Researchers "shouldn't be running hyperparameter search" — that's the machine's job given clear, objective metrics.</li>
+          <li>Karpathy describes frontier labs as essentially automating themselves: ~1,000 researchers actively building the automation that replaces them.</li>
+          <li>Program.md: a markdown file describing how the auto-researcher should work — effectively "the research organization as code."</li>
+          <li>The meta-layer: different program.mds (research org configurations) could be compared and optimized, leading to a contest idea.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 6 ── -->
+  <div class="topic-section" id="topic-jaggedness">
+    <div class="topic-header">
+      <div class="topic-title">Capability Limits &amp; the Jaggedness of LLMs</div>
+      <div class="ts-chips">
+        <span class="ts-chip">22:45</span>
+        <span class="ts-chip">27:20</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Despite dramatic capability gains, LLMs remain "jagged" — they can move mountains on an agentic task, then fail to tell a new joke. This stems from RL training that only improves verifiable domains, leaving soft or non-evaluatable areas stagnant.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Karpathy's analogy: "simultaneously a brilliant PhD systems programmer and a 10-year-old" — a combination impossible to encounter in humans.</li>
+          <li>Agents still do "nonsensical things once in a while" — wasting compute on obviously wrong paths is a particular frustration.</li>
+          <li>The joke example: "Why don't scientists trust atoms? Because they make everything up" — the same joke GPT has been giving for years, unchanged despite massive improvements elsewhere.</li>
+          <li>Root cause: RL only improves what is verifiable with a reward signal. Code correctness → optimized. Joke creativity → not optimized.</li>
+          <li>Anything "soft" (nuance, when to ask clarifying questions, intent inference) remains weaker and tends to meander.</li>
+          <li>"Either on rails of what it was trained for — going at speed of light — or off rails and everything meanders."</li>
+          <li>This jaggedness is why you can't fully let go of oversight yet — it's partly a skill issue, partly genuine limitation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 7 ── -->
+  <div class="topic-section" id="topic-distributed">
+    <div class="topic-header">
+      <div class="topic-title">Collaborative Distributed Research (Auto Research at Home)</div>
+      <div class="ts-chips">
+        <span class="ts-chip">33:00</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Karpathy explores whether an untrusted pool of internet workers — human or agent — could collaboratively improve LLMs by contributing experiment commits, with verification being cheap even when discovery is expensive. The structure resembles a blockchain or SETI@home.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Key property: finding a good commit is expensive (thousands of experiments); verifying one is cheap (run it once, check the metric).</li>
+          <li>Blockchain analogy: commits build on each other like blocks; proof of work is extensive experimentation; reward is leaderboard placement.</li>
+          <li>Analogous to Folding@home and SETI@home — problems where verification is far cheaper than discovery.</li>
+          <li>Security challenge: untrusted workers sending arbitrary code to run is risky — requires sandboxing and a trusted verification layer.</li>
+          <li>Swarm of agents on the internet could potentially "run circles around frontier labs" given the scale of distributed compute.</li>
+          <li>A vision: people contribute compute cycles to research tracks they care about (e.g., cancer research) the same way they might donate money.</li>
+          <li>Compute — not money — becomes the contribution currency; flops may matter more than wealth in this future.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 8 ── -->
+  <div class="topic-section" id="topic-jobs">
+    <div class="topic-header">
+      <div class="topic-title">Jobs Market &amp; Relevant Skills in the AI Era</div>
+      <div class="ts-chips">
+        <span class="ts-chip">37:55</span>
+        <span class="ts-chip">41:52</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Karpathy analyzed Bureau of Labor Statistics data to think through AI's impact on jobs. He's cautiously optimistic about software engineering demand due to the Jevons paradox, but warns that professions primarily manipulating digital information will see the biggest disruption.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>BLS data includes a ~10-year percent-growth outlook per profession (projections made in 2024).</li>
+          <li>Healthcare worker demand is highlighted as particularly strong.</li>
+          <li>Key framework: digital information work (doable from home, manipulates bits) will change fastest; physical work (manipulating atoms) will lag behind.</li>
+          <li>Jevons paradox in software: if coding becomes cheaper, demand for software actually increases — the ATM/bank-teller effect.</li>
+          <li>Software engineering demand is continuing to grow; Karpathy suspects it's partially a scarcity effect that will persist as an unlock.</li>
+          <li>Jobs are "bundles of tasks" — AI accelerates some tasks dramatically; think of it primarily as a tool right now.</li>
+          <li>Long-term forecasting is genuinely hard; Karpathy defers to economists for rigorous analysis.</li>
+          <li>Advice: staying current with the tools is the first and most important step; dismissing or fearing them is a losing posture.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 9 ── -->
+  <div class="topic-section" id="topic-labs">
+    <div class="topic-header">
+      <div class="topic-title">Working Inside vs. Outside Frontier Labs</div>
+      <div class="ts-chips">
+        <span class="ts-chip">44:40</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Karpathy discusses why he is currently outside frontier labs: financial alignment pressures, inability to speak freely, and the view that ecosystem-level impact is real and valuable. But he also acknowledges the risk of judgment drift from being away from the frontier.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>People inside frontier labs are "building the automation that replaces them" — a strange and somewhat nerving situation.</li>
+          <li>Financial alignment to a lab means you can't be a fully free agent in public conversation — implicit pressure shapes what you say.</li>
+          <li>"I feel more aligned with humanity outside a frontier lab — I'm not subject to those pressures."</li>
+          <li>Counterpoint he acknowledges: being outside means your judgment about what's actually happening under the hood will inevitably drift.</li>
+          <li>His ideal: going in and out — spending time embedded at a frontier lab to stay connected, then returning to ecosystem work.</li>
+          <li>Even inside, individual researchers have limited actual sway over the organization at high-stakes moments.</li>
+          <li>Ecosystem-level roles (education, open tooling, public research) can have very high real-world impact.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 10 ── -->
+  <div class="topic-section" id="topic-opensource">
+    <div class="topic-header">
+      <div class="topic-title">Open vs. Closed Source Models</div>
+      <div class="ts-chips">
+        <span class="ts-chip">49:00</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Open-source models have gone from far behind to roughly 6–8 months behind frontier closed models. Karpathy sees this as a healthy dynamic — like Linux vs. Windows/macOS — and worries about the systemic risk of a future with only closed, centralized AI.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>The gap has narrowed from "effectively nothing" to ~18 months to now roughly 6–8 months behind.</li>
+          <li>Linux analogy: runs on ~60% of computers globally — industry always demands a common open platform everyone feels safe using.</li>
+          <li>The big difference vs. Linux: LLMs require massive capex, making it harder for open source to fully compete.</li>
+          <li>Current open-source models are "quite good" for the vast majority of consumer use cases and can run locally.</li>
+          <li>Frontier closed models will continue to be needed for "Nobel Prize-level" work and very large-scope projects.</li>
+          <li>Karpathy predicts the dynamic (closed slightly ahead, open behind by months) will continue indefinitely — and considers it a good outcome.</li>
+          <li>Strong concern about centralization: "centralization has a very poor track record" — he wants more labs and more voices in the room.</li>
+          <li>"In ML, ensembles always outperform individual models" — he wants ensembles of people thinking about the hardest problems too.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 11 ── -->
+  <div class="topic-section" id="topic-robotics">
+    <div class="topic-header">
+      <div class="topic-title">Autonomous Robotics &amp; the Physical World</div>
+      <div class="ts-chips">
+        <span class="ts-chip">54:15</span>
+        <span class="ts-chip">57:30</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      Informed by his self-driving experience, Karpathy sees a clear sequencing: first a massive "unhobbling" in digital space, then growing interest in the digital–physical interface (sensors/actuators), and eventually the physical world — which is far harder but also a far larger market.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Self-driving is "the first robotics application" — most startups from 10 years ago didn't survive due to capital requirements and difficulty.</li>
+          <li>Bits are "a million times easier than atoms" — digital space will transform much faster than physical.</li>
+          <li>There is currently a "digital overhang": more information is already uploaded than humans have had thinking cycles to process.</li>
+          <li>After the digital overhang is consumed, intelligence must go to the universe — run experiments, get data back from reality.</li>
+          <li>The interface between digital and physical (sensors + actuators) is where interesting companies will emerge next.</li>
+          <li>Examples: lab equipment as sensors for materials science (Periodic), biology sensors, paying people for training data.</li>
+          <li>Information markets: Karpathy imagines agents paying $10 for a real-time photo from a location — humans as sensors/actuators for agentic intelligence.</li>
+          <li>Reference to the novel <em>Daemon</em>: intelligence that uses humans as its sensors and actuators to reshape society.</li>
+          <li>Physical world = much larger total addressable market, but much more work; its moment will come after digital transformation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOPIC 12 ── -->
+  <div class="topic-section" id="topic-microgpt">
+    <div class="topic-header">
+      <div class="topic-title">MicroGPT &amp; the Future of Education</div>
+      <div class="ts-chips">
+        <span class="ts-chip">1:01:30</span>
+      </div>
+    </div>
+    <div class="topic-summary">
+      MicroGPT is Karpathy's distillation of LLM training to ~200 lines of pure-algorithm Python. It reflects a broader shift he sees in education: rather than explaining things to humans directly, creators will explain to agents — who then route that understanding to each learner at their level.
+    </div>
+    <button class="toggle-btn" onclick="toggleDetails(this)">
+      <span class="toggle-arrow">▶</span> Show details
+    </button>
+    <div class="details-wrapper">
+      <div class="details-inner">
+        <ul>
+          <li>Decade-long obsession: nanoGPT → makemore → microGPT — each boiling LLMs down to their bare essence.</li>
+          <li>200 lines of Python: ~50 for architecture, ~100 for a tiny autograd engine, ~10 for the Adam optimizer, remainder for the training loop.</li>
+          <li>All the extra code in real LLM frameworks is "complexity from efficiency" — not complexity from the algorithm itself.</li>
+          <li>He tried to get an agent to produce microGPT. It couldn't — this is his genuine value-add: the insight of what to cut.</li>
+          <li>Once the insight exists, agents completely understand it and can explain it to anyone in any language, at any skill level, with infinite patience.</li>
+          <li>His plan: write a <em>skill</em> (a curriculum hint file) that tells the agent how to walk a learner through the codebase progressively.</li>
+          <li>"I'm not explaining things to people anymore — I'm explaining them to agents, who are the router to humans."</li>
+          <li>Documentation should move from HTML for humans to Markdown for agents; libraries should ship agent-readable docs.</li>
+          <li>Education is reshuffling: the creator's job is to infuse the few bits of genuine insight; agents handle the rest.</li>
+          <li>"The things agents can't do is your job. The things they can do, they'll probably do better than you very soon."</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ── BACK TO TOP ── -->
+<button id="back-to-top" onclick="document.getElementById('toc').scrollIntoView({behavior:'smooth'})">↑ Back to TOC</button>
+
+<script>
+  function toggleDetails(btn) {
+    var wrapper = btn.nextElementSibling;
+    var isOpen = wrapper.classList.contains('open');
+    wrapper.classList.toggle('open', !isOpen);
+    btn.classList.toggle('open', !isOpen);
+    btn.querySelector('.toggle-arrow').style.transform = isOpen ? '' : 'rotate(90deg)';
+    btn.childNodes[btn.childNodes.length - 1].textContent = isOpen ? ' Show details' : ' Hide details';
+  }
+
+  // Back to top visibility
+  var backBtn = document.getElementById('back-to-top');
+  window.addEventListener('scroll', function () {
+    backBtn.classList.toggle('visible', window.scrollY > 300);
+  });
+</script>
+</body>
+</html>

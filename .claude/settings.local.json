@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(WORKSPACE=\"/Users/dina/Library/CloudStorage/GoogleDrive-kleiman.dina@gmail.com/My Drive/GitHubProjects/claude-skills/video-summary-presentation-workspace\")",
+      "Bash(mkdir -p \"$WORKSPACE/iteration-1/eval-1-tech-talk/with_skill/outputs\")",
+      "Bash(mkdir -p \"$WORKSPACE/iteration-1/eval-1-tech-talk/without_skill/outputs\")",
+      "Bash(mkdir -p \"$WORKSPACE/iteration-1/eval-2-cooking/with_skill/outputs\")",
+      "Bash(mkdir -p \"$WORKSPACE/iteration-1/eval-2-cooking/without_skill/outputs\")",
+      "Bash(SKILL_CREATOR=\"/Users/dina/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/61f3cf5c-5e20-4e5b-897e-ae7a1a170e57/4b9f1a88-471e-4718-afc0-f19f1ba2d899/skills/skill-creator\")",
+      "Bash(__NEW_LINE_2d94118d5eb27f57__ cd:*)",
+      "Bash(python3 -m scripts.aggregate_benchmark \"$WORKSPACE/iteration-1\" --skill-name \"video-summary-presentation\")",
+      "Bash(curl -s http://localhost:8000)",
+      "Bash(curl -s http://localhost:8080)",
+      "Bash(kill 27447)",
+      "Bash(SKILL_PATH=\"/Users/dina/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/61f3cf5c-5e20-4e5b-897e-ae7a1a170e57/4b9f1a88-471e-4718-afc0-f19f1ba2d899/skills/video-summary-presentation\")",
+      "Bash(__NEW_LINE_a31d827c72fe717f__ cd:*)",
+      "Bash(/usr/local/bin/python3.12 -m scripts.package_skill \"$SKILL_PATH\")",
+      "Bash(/usr/local/bin/python3.12 -m pip install pyyaml -q)",
+      "Bash(__NEW_LINE_7b0ad1261c1612b2__ cd:*)",
+      "Bash(__NEW_LINE_525560e26055576b__ cd:*)",
+      "Bash(/usr/local/bin/python3.12 -m scripts.package_skill /tmp/video-summary-presentation)",
+      "Bash(claude skills:*)",
+      "Read(//Users/dina/.local/**)",
+      "Bash(ls /usr/local/bin/claude*)",
+      "Read(//Applications/**)"
+    ]
+  }
+}
